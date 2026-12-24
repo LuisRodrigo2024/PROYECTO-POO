@@ -1,0 +1,98 @@
+.module-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+}
+
+.module-card .card-header {
+    background-color: #a51c30;
+    color: #ffc72c;
+    text-align: center;
+    padding: 18px 20px;
+}
+
+.module-card .card-header h4 {
+    font-weight: 700;
+    font-size: 1.65rem;
+    margin-bottom: 4px;
+}
+
+.module-card .subtitle {
+    font-size: 0.95rem;
+    color: #ffc72c;
+    margin: 0;
+}
+
+.btn-harvard-action {
+    background-color: #a51c30;
+    color: #ffc72c;
+    font-weight: 700;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.btn-harvard-action:hover {
+    background-color: #ffc72c;
+    color: #a51c30;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+}
+
+.module-card .form-control:focus,
+.module-card .form-select:focus {
+    border-color: #a51c30;
+    box-shadow: 0 0 5px rgba(165, 28, 48, 0.4);
+}
+
+.module-card .input-group-text {
+    background-color: #a51c30;
+    color: #ffc72c;
+    border: none;
+}
+
+.harvard-table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.harvard-table thead th {
+    background-color: #343a40;
+    color: #ffc72c;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.harvard-table tbody tr:nth-child(odd) {
+    background-color: #f9f9f9;
+}
+
+.harvard-table tbody tr:nth-child(even) {
+    background-color: #efefef;
+}
+
+.harvard-table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.btn-floating-download {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background-color: #a51c30;
+    color: #ffc72c;
+    font-weight: 700;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 1050;
+}
+
+.btn-floating-download:hover {
+    background-color: #ffc72c;
+    color: #a51c30;
+}

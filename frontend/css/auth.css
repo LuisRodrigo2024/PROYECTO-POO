@@ -1,0 +1,183 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(to right, #939393 50%, #6e1220 50%);
+    overflow-x: hidden;
+}
+
+#backgroundCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.cls-content-sm {
+    position: relative;
+    z-index: 10;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px 30px;
+    width: 92%;
+    max-width: 420px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    text-align: center;
+    transform: translateY(40px);
+    opacity: 0;
+    animation: slideUp 0.6s ease forwards;
+}
+
+.logo {
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.cls-content-sm h3 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #333333;
+}
+
+.cls-content-sm p {
+    font-size: 15px;
+    font-weight: 300;
+    color: #555555;
+    margin-bottom: 24px;
+}
+
+.auth-input-group {
+    display: flex;
+    align-items: center;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.auth-input-group .input-addon {
+    background-color: #a51c30;
+    color: #ffc72c;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+}
+
+.auth-input-group .form-control {
+    border: none;
+    border-radius: 0;
+    margin-bottom: 0;
+    box-shadow: none;
+}
+
+.form-control {
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    border-color: #a51c30;
+    box-shadow: 0 0 5px rgba(165, 28, 48, 0.35);
+    outline: none;
+}
+
+.btn-harvard {
+    background-color: #a51c30;
+    color: #ffffff;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+    margin-top: 14px;
+}
+
+.btn-harvard:hover:not(:disabled) {
+    background-color: #841526;
+    color: #ffc72c;
+    transform: translateY(-1px);
+}
+
+.btn-harvard:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.toggle-password-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px auto 14px;
+    padding: 7px 14px;
+    background-color: #f9f9f9;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333333;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.toggle-password-btn:hover {
+    background-color: #eaeaea;
+}
+
+.toggle-password-btn i {
+    margin-right: 8px;
+}
+
+.forgot-password {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 14px;
+    color: #a51c30;
+    text-decoration: none;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+    color: #6e1220;
+}
+
+.error-message {
+    color: #a51c30;
+    font-size: 13px;
+    margin-bottom: 10px;
+    text-align: left;
+    display: none;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
