@@ -19,6 +19,7 @@ import pe.edu.uni.ProyectoColegio.dto.CambiarContrasenaRequest;
 import pe.edu.uni.ProyectoColegio.dto.LoginRequest;
 import pe.edu.uni.ProyectoColegio.dto.LoginResponse;
 import pe.edu.uni.ProyectoColegio.dto.ValidarDatosRequest;
+import pe.edu.uni.ProyectoColegio.dto.ValidarDatosResponse;
 import pe.edu.uni.ProyectoColegio.security.UserPrincipal;
 import pe.edu.uni.ProyectoColegio.service.LoginService;
 import pe.edu.uni.ProyectoColegio.service.RecuperarContrasenaService;
@@ -39,17 +40,18 @@ public class AuthController {
     }
 
     @PostMapping("/validar/datos")
-    @Operation(summary = "Validar datos de recuperación", description = "Verifica que el DNI y correo existan para un empleado o profesor.")
-    public ResponseEntity<ApiMessageResponse> validarDatos(@Valid @RequestBody ValidarDatosRequest request) {
-        recuperarContrasenaService.validarDatos(request.getDni(), request.getEmail());
-        return ResponseEntity.ok(new ApiMessageResponse("Datos válidos."));
+    @Operation(summary = "Validar datos de recuperación", description = "Verifica DNI y correo y emite un token temporal (10 min) para cambiar la contraseña.")
+    public ResponseEntity<ValidarDatosResponse> validarDatos(@Valid @RequestBody ValidarDatosRequest request) {
+        String resetToken = recuperarContrasenaService.validarDatosYGenerarToken(
+                request.getDni(), request.getEmail());
+        return ResponseEntity.ok(new ValidarDatosResponse("Datos válidos.", resetToken));
     }
 
     @PostMapping("/cambiar/contrasena")
-    @Operation(summary = "Cambiar contraseña", description = "Actualiza la contraseña almacenándola cifrada con BCrypt.")
+    @Operation(summary = "Cambiar contraseña", description = "Valida el token temporal de recuperación y actualiza la contraseña cifrada con BCrypt.")
     public ResponseEntity<ApiMessageResponse> cambiarContrasena(@Valid @RequestBody CambiarContrasenaRequest request) {
-        recuperarContrasenaService.cambiarContrasena(
-                request.getDni(), request.getEmail(), request.getNuevaContrasena());
+        recuperarContrasenaService.cambiarContrasenaConToken(
+                request.getResetToken(), request.getNuevaContrasena());
         return ResponseEntity.ok(new ApiMessageResponse("Contraseña cambiada con éxito."));
     }
 
