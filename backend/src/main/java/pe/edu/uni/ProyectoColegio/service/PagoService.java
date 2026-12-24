@@ -1,284 +1,115 @@
 package pe.edu.uni.ProyectoColegio.service;
 
-import java.sql.Timestamp;
-import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 import pe.edu.uni.ProyectoColegio.dto.PagoDto;
+import pe.edu.uni.ProyectoColegio.exception.BusinessRuleException;
+import pe.edu.uni.ProyectoColegio.exception.ConflictException;
+import pe.edu.uni.ProyectoColegio.exception.ResourceNotFoundException;
+import pe.edu.uni.ProyectoColegio.repository.PagoRepository;
 
 @Service
+@RequiredArgsConstructor
 public class PagoService {
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+    private static final double TASA_MORA_DIARIA = 0.05;
+    private static final double TOLERANCIA_IMPORTE = 0.01;
+    private static final DateTimeFormatter INPUT_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+    private static final DateTimeFormatter ISO_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
-	public PagoDto pagoCuota(PagoDto dto) {
-		
-		// Validaciones
-		validarCronogramaid(dto.getCro_id(), dto.getPag_fecha());
-		validarFecha(dto.getCro_id(), dto.getPag_fecha());
-		validarMatricula(dto.getCro_id());
-		validarPago(dto.getCro_id());
-		validarOrden(dto.getCro_id());
-		validarEmpleado(dto.getEmp_id());
-		dto.setPag_fecha_prog(recuperarFechaProg(dto.getCro_id()));
-		dto.setPag_fecha(convertirFecha(dto.getPag_fecha()));
-		validarImporte(dto.getPag_importe(), dto.getCro_id(), dto.getPag_fecha_prog(), dto.getPag_fecha());
+    private final PagoRepository pagoRepository;
 
-		// Proceso
-		dto.setPag_pension(recuperarPension(dto.getCro_id()));
-		registrarPago(dto);
+    @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+    public PagoDto pagoCuota(PagoDto dto) {
+        int croId = dto.getCro_id();
 
-		// Reporte final
-		System.out.println("Proceso ok.");
-		return dto;
-	}
+        if (!pagoRepository.existsCronograma(croId)) {
+            throw new ResourceNotFoundException("El ID del cronograma no existe.");
+        }
 
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void registrarPago(PagoDto bean) {
-		
-		String sql = """
-				INSERT INTO PAGO (cro_id, emp_id, pag_pension, pag_importe, pag_fecha, pag_fecha_prog)
-				VALUES (?, ?, ?, ?, ?, ?)
-				""";
-		jdbcTemplate.update(sql, bean.getCro_id(), bean.getEmp_id(), bean.getPag_pension(), bean.getPag_importe(),
-				bean.getPag_fecha(), bean.getPag_fecha_prog());
-		
-	}
-	
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private int recuperarPension(int idcronograma) {
-		
-		int numero_pension = (idcronograma - 1) % 11;
-		
-		return numero_pension;
-		
-	}
+        LocalDate fechaPago = parsearFecha(dto.getPag_fecha());
+        LocalDate fechaProg = pagoRepository.findCronogramaFechaProg(croId);
+        if (fechaProg == null) {
+            throw new ResourceNotFoundException("No se encontró la fecha programada del cronograma.");
+        }
 
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarImporte(double importe, int idcronograma, String fecha_prog, String fecha) {
-		
-		String sql = """
-				SELECT cro_monto FROM CRONOGRAMA_PAGO
-				WHERE cro_id = ?
-				""";
-		double costo = jdbcTemplate.queryForObject(sql, Double.class, idcronograma);
-		double mora = calcularMora(fecha_prog, fecha, costo);
-		costo = costo + mora;
+        if (fechaPago.getYear() != fechaProg.getYear()) {
+            throw new BusinessRuleException("La fecha no corresponde al año programado.");
+        }
 
-		if (costo != importe) {
-			throw new RuntimeException("El importe no es correcto");
-		}
-		
-	}
+        int estadoMatricula = pagoRepository.findMatriculaEstadoByCronograma(croId)
+                .orElseThrow(() -> new ResourceNotFoundException("La matrícula asociada no existe."));
+        if (estadoMatricula != 1) {
+            throw new ConflictException("La matrícula no se encuentra activa.");
+        }
 
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	public double calcularMora(String fecha_prog, String fecha, double costo) {
-		
-		// Definir los formatos esperados para cada fecha
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        if (pagoRepository.existsPagoByCronograma(croId)) {
+            throw new ConflictException("El pago ya se ha realizado.");
+        }
 
-		// Convertir las cadenas de fechas a LocalDate con el formato especificado para
-		// cada una
-		LocalDate fechaProg = LocalDate.parse(fecha_prog, formatter);
-		LocalDate fechaActual = LocalDate.parse(fecha, formatter);
+        int matId = pagoRepository.findMatriculaIdByCronograma(croId);
+        int pagosRealizados = pagoRepository.countPagosByMatricula(matId);
+        int numeroCuota = pagoRepository.countCuotasAnteriores(matId, croId);
+        if (numeroCuota != pagosRealizados) {
+            throw new BusinessRuleException("El pago de las cuotas debe realizarse en orden.");
+        }
 
-		// Inicializar la variable para la mora
-		double mora = 0;
+        if (!pagoRepository.existsEmpleado(dto.getEmp_id())) {
+            throw new ResourceNotFoundException("El ID del empleado no existe.");
+        }
 
-		// Calcular la diferencia en días solo si fechaActual es después de fechaProg
-		if (fechaActual.isAfter(fechaProg)) {
-			double diasDiferencia = ChronoUnit.DAYS.between(fechaProg, fechaActual);
-			double tasaMora = 0.05;
-			mora = diasDiferencia * tasaMora * costo;
-		}
+        double montoBase = pagoRepository.findMontoBaseCronograma(croId);
+        double mora = calcularMora(fechaProg, fechaPago, montoBase);
+        double totalEsperado = Math.round((montoBase + mora) * 100.0) / 100.0;
 
-		return mora;
-		
-	}
+        if (Math.abs(totalEsperado - dto.getPag_importe()) > TOLERANCIA_IMPORTE) {
+            throw new BusinessRuleException(
+                    String.format("El importe no es correcto. Monto esperado: %.2f", totalEsperado));
+        }
 
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	public String convertirFecha(String fecha) {
-		
-		// Definir los formatos: de entrada (dd/MM/yyyy) y de salida (yyyy-MM-dd)
-		DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-		DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        pagoRepository.insertPago(croId, dto.getEmp_id(), numeroCuota, totalEsperado, fechaPago, fechaProg);
 
-		// Parsear la fecha de entrada y formatearla al nuevo formato
-		LocalDate date = LocalDate.parse(fecha, inputFormatter);
-		
-		return date.format(outputFormatter);
-		
-	}
+        dto.setPag_pension(numeroCuota);
+        dto.setPag_importe(totalEsperado);
+        dto.setPag_fecha(fechaPago.format(ISO_FORMAT));
+        dto.setPag_fecha_prog(fechaProg.format(ISO_FORMAT));
+        return dto;
+    }
 
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	public String recuperarFechaProg(int idcronograma) {
-		
-		String sql = """
-				SELECT cro_fecha_prog FROM CRONOGRAMA_PAGO
-				WHERE cro_id = ?
-				""";
+    public double calcularMora(LocalDate fechaProg, LocalDate fechaActual, double costoBase) {
+        if (fechaActual.isAfter(fechaProg)) {
+            long diasDiferencia = ChronoUnit.DAYS.between(fechaProg, fechaActual);
+            return Math.round(diasDiferencia * TASA_MORA_DIARIA * costoBase * 100.0) / 100.0;
+        }
+        return 0.0;
+    }
 
-		// Recuperar la fecha como Timestamp
-		Timestamp timestamp = jdbcTemplate.queryForObject(sql, Timestamp.class, idcronograma);
+    public double calcularMora(String fechaProg, String fechaActual, double costoBase) {
+        return calcularMora(
+                LocalDate.parse(fechaProg, ISO_FORMAT),
+                LocalDate.parse(fechaActual, ISO_FORMAT),
+                costoBase);
+    }
 
-		// Convertir el Timestamp a LocalDate
-		LocalDate fecha = timestamp.toLocalDateTime().toLocalDate();
-
-		// Formatear la fecha a String en el formato yyyy-MM-dd
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		
-		return fecha.format(formatter);
-		
-	}
-
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarEmpleado(int idempleado) {
-		
-		String sql = """
-				SELECT COUNT(*) FROM EMPLEADO
-				WHERE emp_id = ?
-				""";
-		int cont = jdbcTemplate.queryForObject(sql, Integer.class, idempleado);
-		
-		if (cont != 1) {
-			throw new RuntimeException("El id del empleado no existe");
-		}
-		
-	}
-
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarOrden(int idcronograma) {
-		
-		// Recuperando el id de cronograma
-		String sql = """
-			    SELECT m.mat_id FROM MATRICULA m
-				JOIN CRONOGRAMA_PAGO c ON m.mat_id = c.mat_id 
-				WHERE c.cro_id = ?
-			""";
-		int idmatricula = jdbcTemplate.queryForObject(sql, Integer.class, idcronograma);
-		
-		sql = """
-				    SELECT COUNT(*)
-				    FROM PAGO p
-				    JOIN CRONOGRAMA_PAGO c ON p.cro_id = c.cro_id
-				    WHERE c.mat_id = ?
-				""";
-		int cont = jdbcTemplate.queryForObject(sql, Integer.class, idmatricula);
-
-		// Numero de cuota que va a pagar
-		int cuota = (idcronograma - 1) % 11;
-
-		// Verificar si el contador coincide con el numero de cuota que va a pagar
-		if (cuota != cont) {
-			throw new RuntimeException("El pago se debe realizar en orden.");
-		}
-
-	}
-
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarPago(int idcronograma) {
-		
-		// Validar si ya está pagado
-		String sql = """
-				SELECT COUNT(*) FROM PAGO WHERE cro_id = ?
-				""";
-		int cont = jdbcTemplate.queryForObject(sql, Integer.class, idcronograma);
-		
-		if (cont != 0) {
-			throw new RuntimeException("El pago ya se ha realizado");
-		}
-		
-	}
-	
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarMatricula(int idcronograma) {
-		
-		String sql = """
-				SELECT m.mat_estado FROM MATRICULA m
-				JOIN CRONOGRAMA_PAGO c ON m.mat_id = c.mat_id
-				WHERE cro_id = ?
-				""";
-		int cont = jdbcTemplate.queryForObject(sql, Integer.class, idcronograma);
-		
-		if (cont != 1) {
-			throw new RuntimeException("La matricula no se encuentra activa");
-		}
-		
-	}
-
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarFecha(int idcronograma, String fecha) {
-		
-		// Validar que la fecha sea igual a la del año programado
-		// Recuperando año programado
-		String sql = """
-				SELECT YEAR(cro_fecha_prog) FROM CRONOGRAMA_PAGO WHERE cro_id = ?
-				""";
-		int anio_prog = jdbcTemplate.queryForObject(sql, Integer.class, idcronograma);
-
-		// Definir el formato de las fechas
-		LocalDate fechaPaga = convertirYValidarFecha(fecha);
-
-		// Convertir LocalDate a java.sql.Date para usarlo en la consulta SQL
-		java.sql.Date sqlFecha = java.sql.Date.valueOf(fechaPaga);
-
-		// Consultar el año de la fecha proporcionada
-		sql = """
-				SELECT YEAR(?)
-				""";
-		int anio = jdbcTemplate.queryForObject(sql, Integer.class, sqlFecha);
-
-		// Comparar el año proporcionado con el año programado
-		if (anio_prog != anio) {
-			throw new RuntimeException("La Fecha no corresponde al año programado.");
-		}
-		
-	}
-	
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private LocalDate convertirYValidarFecha(String fecha) {
-		
-	    try {
-	        // Separar los componentes de la fecha (dd/MM/yyyy)
-	        String[] partes = fecha.split("/");
-	        if (partes.length != 3) {
-	            throw new RuntimeException("Formato de fecha invalido. Debe ser dd/MM/yyyy: " + fecha);
-	        }
-
-	        int dia = Integer.parseInt(partes[0]);
-	        int mes = Integer.parseInt(partes[1]);
-	        int anio = Integer.parseInt(partes[2]);
-
-	        // Validar que la fecha sea válida usando LocalDate.of
-	        return LocalDate.of(anio, mes, dia);
-	    } catch (NumberFormatException | DateTimeException e) {
-	        throw new RuntimeException("La fecha proporcionada no es valida: " + fecha, e);
-	    }
-	    
-	}
-
-	@Transactional(propagation = Propagation.MANDATORY, rollbackFor = Exception.class)
-	private void validarCronogramaid(int idcronograma, String fecha) {
-		
-		// Validar que el id del cronograma exista
-		String sql = """
-				SELECT COUNT(*) FROM CRONOGRAMA_PAGO
-				WHERE cro_id = ?
-				""";
-		int cont = jdbcTemplate.queryForObject(sql, Integer.class, idcronograma);
-		
-		if (cont != 1) {
-			throw new RuntimeException("El id del cronograma no existe");
-		}
-		
-	}
-
+    public LocalDate parsearFecha(String fecha) {
+        if (fecha == null || fecha.isBlank()) {
+            throw new BusinessRuleException("La fecha de pago es obligatoria.");
+        }
+        try {
+            return LocalDate.parse(fecha.trim(), INPUT_FORMAT);
+        } catch (DateTimeParseException ex) {
+            throw new BusinessRuleException("Formato de fecha inválido. Debe ser dd/MM/yyyy: " + fecha);
+        }
+    }
 }

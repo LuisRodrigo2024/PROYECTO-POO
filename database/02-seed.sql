@@ -8,9 +8,9 @@ GO 6
 -- Insertar Usuarios con contrasenas en formato 0001, 0002, 0003, etc.
 INSERT INTO USUARIO (user_nombre,user_clave,user_rol,user_email)
 VALUES 
-    ('director', '0001', 'DIRECTOR', 'director@colegio.com'),
-    ('subdirector', '0002', 'SUBDIRECTOR', 'subdirector@colegio.com'),
-    ('administrativo', '0003', 'ADMINISTRATIVO', 'administrativo@colegio.com');
+    ('director', '$2a$10$tdsCVQcEuSWTs0jnw67P2u/zHLn2MyAVKmfAQjbTph5Ugr17f40yC', 'DIRECTOR', 'director@colegio.com'),
+    ('subdirector', '$2a$10$zTVhfPuJ30OTok9yY51FA.Ie79jf2MY5AbNFFlcO.DQROm65vG5Gm', 'SUBDIRECTOR', 'subdirector@colegio.com'),
+    ('administrativo', '$2a$10$Zne05bTdfvh8cIZRLGNTCuUTAQCRfG1qjsHzvBh.Nwhg9Su3lLLNW', 'ADMINISTRATIVO', 'administrativo@colegio.com');
 
 -- Insertar en PRECIO
 INSERT INTO PRECIO (mensualidad) 
@@ -19,7 +19,7 @@ VALUES
 
 -- Insertar Anios
 DECLARE @anio INT = 2023;
-WHILE @anio <= 2024
+WHILE @anio <= 2027
 BEGIN
     DECLARE @anio_inicio DATE = DATEADD(DAY, (9 - DATEPART(WEEKDAY, DATEFROMPARTS(@anio, 3, 1))) % 7, DATEFROMPARTS(@anio, 3, 1));
     DECLARE @anio_fin DATE = DATEADD(DAY, (5 - DATEPART(WEEKDAY, DATEFROMPARTS(@anio, 12, 1)) + 7) % 7 + 7, DATEFROMPARTS(@anio, 12, 1));
@@ -42,14 +42,19 @@ BEGIN
     SET @grad_id = @grad_id + 1;
 END;
 
-SET @grad_id = 1;
-WHILE @grad_id <= 6
+DECLARE @sec_anio INT = 2024;
+WHILE @sec_anio <= 2027
 BEGIN
-    INSERT INTO SECCION (anio_id, grad_id, sec_nombre, sec_vacantes, sec_matriculados)
-    VALUES 
-        (2024, @grad_id, 'A', 30, 0),
-        (2024, @grad_id, 'B', 30, 0)
-    SET @grad_id = @grad_id + 1;
+    SET @grad_id = 1;
+    WHILE @grad_id <= 6
+    BEGIN
+        INSERT INTO SECCION (anio_id, grad_id, sec_nombre, sec_vacantes, sec_matriculados)
+        VALUES 
+            (@sec_anio, @grad_id, 'A', 30, 0),
+            (@sec_anio, @grad_id, 'B', 30, 0)
+        SET @grad_id = @grad_id + 1;
+    END;
+    SET @sec_anio = @sec_anio + 1;
 END;
 
 -- Insertar Cursos
@@ -89,35 +94,35 @@ VALUES
 -- Insertar Empleados
 INSERT INTO EMPLEADO (emp_apellido, emp_nombre, emp_dni, emp_direccion, emp_email, emp_usuario, emp_clave)
 VALUES 
-    ('GOMEZ PEREZ', 'CARLOS ALBERTO', '92837465', 'Av. Los Cedros 145', 'carlos@gcolegio.com', 'cgomez', '987654'),
-    ('LOPEZ DIAZ', 'ANA MARIA', '73529184', 'Jr. La Esperanza 231', 'ana@colegio.com', 'alopez', '876543'),
-    ('MARTINEZ LOPEZ', 'PEDRO', '18273645', 'Calle Los Tulipanes 678', 'pedro@colegio.com', 'pmartinez', '765432'),
-    ('FERNANDEZ CASTRO', 'LUCIA CAROLINA', '64739281', 'Av. Los Pinos 321', 'lucia@colegio.com', 'lfernandez', '654321'),
-    ('SANCHEZ RAMIREZ', 'JORGE', '53928471', 'Jr. Los Rosales 555', 'jorge@colegio.com', 'jsanchez', '543210');
+    ('GOMEZ PEREZ', 'CARLOS ALBERTO', '92837465', 'Av. Los Cedros 145', 'carlos@gcolegio.com', 'cgomez', '$2a$10$eJkZFL/V56p6iaU3wADOe.evcJF6c087pUtozJvSz4lmIK5cNhx5a'),
+    ('LOPEZ DIAZ', 'ANA MARIA', '73529184', 'Jr. La Esperanza 231', 'ana@colegio.com', 'alopez', '$2a$10$mSTifSeRVOc3YhV5ha6l8OFmGyiAQwt2qDOjMHz1Nj5NuqPei5/2K'),
+    ('MARTINEZ LOPEZ', 'PEDRO', '18273645', 'Calle Los Tulipanes 678', 'pedro@colegio.com', 'pmartinez', '$2a$10$D3fdZCePB1QtRMyEgjhcKOE6Xuq4mfyO5ztA6/X/cIjKbxG/HW0Y2'),
+    ('FERNANDEZ CASTRO', 'LUCIA CAROLINA', '64739281', 'Av. Los Pinos 321', 'lucia@colegio.com', 'lfernandez', '$2a$10$Gn4ISjaGc190CXztV6CJkeYhP6bgGsnfc67O6pBDOURYglD5IYjRW'),
+    ('SANCHEZ RAMIREZ', 'JORGE', '53928471', 'Jr. Los Rosales 555', 'jorge@colegio.com', 'jsanchez', '$2a$10$DuROgKhb7j0xuITkBinAaejFngdi.mNAps.wYKxHA7gN06471SNuS');
 
 -- Insertar Profesores con nombres y apellidos en mayúsculas y DNIs de 8 dígitos
 INSERT INTO PROFESOR (prof_apellido, prof_nombre, prof_dni, prof_direccion, prof_email, prof_telefono, prof_usuario, prof_clave)
 VALUES 
-    ('RAMIREZ GUTIERREZ', 'ALBERTO', '72456391', 'Calle Los Sauces 123', 'ramirez.alberto@colegio.com', '987643201', 'aramirez', '123456'),
-    ('QUISPE RODRIGUEZ', 'MARTA ELENA', '81234567', 'Av. Las Flores 456', 'quispe.marta@colegio.com', '912354678', 'mquispe', '234567'),
-    ('CASTRO TORRES', 'JULIA PATRICIA', '76543210', 'Jr. Pinos 789', 'castro.julia@colegio.com', '945672389', 'jcastro', '345678'),
-    ('SALAZAR GOMEZ', 'FERNANDO JOSE', '63527182', 'Av. San Juan 321', 'salazar.fernando@colegio.com', '976823491', 'fsalazar', '456789'),
-    ('ROJAS VASQUEZ', 'INES', '85341297', 'Calle Sol 654', 'rojas.ines@colegio.com', '984561230', 'irojas', '567890'),
-    ('MENDOZA SANCHEZ', 'PABLO EDUARDO', '72458963', 'Jr. Lirios 123', 'mendoza.pablo@colegio.com', '987345621', 'pmendoza', '678901'),
-    ('PAREDES HERNANDEZ', 'LUZ MARINA', '83725491', 'Av. Olivos 456', 'paredes.luz@colegio.com', '944567283', 'lparedes', '789012'),
-    ('CHAVEZ REYES', 'ANDRES', '61235478', 'Jr. Palmeras 789', 'chavez.andres@colegio.com', '972345678', 'achavez', '890123'),
-    ('VEGA RIVERA', 'CARMEN JOSEFINA', '79243865', 'Calle Los Alamos 321', 'vega.carmen@colegio.com', '953217846', 'cvega', '901234'),
-    ('ORTEGA VALDEZ', 'LUIS', '63421587', 'Av. Nogales 654', 'ortega.luis@colegio.com', '987312549', 'lortega', '123789'),
-    ('NAVARRO QUINTANA', 'SILVIA TERESA', '81243657', 'Calle Azucenas 123', 'navarro.silvia@colegio.com', '961243578', 'snavarro', '234890'),
-    ('REYES PEREZ', 'RICARDO ANTONIO', '72536419', 'Av. Jazmines 456', 'reyes.ricardo@colegio.com', '975312486', 'rreyes', '345901'),
-    ('GUTIERREZ DIAZ', 'ANGELA', '84321765', 'Jr. Rosas 789', 'gutierrez.angela@colegio.com', '982435617', 'agutierrez', '456012'),
-    ('VALDEZ HERRERA', 'MARIO ENRIQUE', '76231458', 'Av. Sauce 321', 'valdez.mario@colegio.com', '956213487', 'mvaldez', '567123'),
-    ('ESCOBAR RAMOS', 'PATRICIA', '69231485', 'Calle Lima 654', 'escobar.patricia@colegio.com', '968245316', 'pescobar', '678234'),
-    ('RIOS MARTINEZ', 'HUGO CESAR', '78245639', 'Av. Central 123', 'rios.hugo@colegio.com', '943215867', 'hrios', '789345'),
-    ('FIGUEROA CARRILLO', 'CELIA', '84123765', 'Jr. Esperanza 456', 'figueroa.celia@colegio.com', '967432815', 'cfigueroa', '890456'),
-    ('VILLANUEVA TORRES', 'RAUL FERNANDO', '65421378', 'Calle Nueva 789', 'villanueva.raul@colegio.com', '953278416', 'rvillanueva', '901567'),
-    ('ACOSTA ROSALES', 'BLANCA', '73241568', 'Av. Los Heroes 321', 'acosta.blanca@colegio.com', '986345127', 'bacosta', '234678'),
-    ('RUIZ PEREZ', 'EDUARDO ALONSO', '82134675', 'Jr. Alameda 654', 'ruiz.eduardo@colegio.com', '958214637', 'eruiz', '345789');
+    ('RAMIREZ GUTIERREZ', 'ALBERTO', '72456391', 'Calle Los Sauces 123', 'ramirez.alberto@colegio.com', '987643201', 'aramirez', '$2a$10$6NAPGYKExEKjkr1rwkSdju424MLPWbNY4xiukUbdpLpBzNqtss08i'),
+    ('QUISPE RODRIGUEZ', 'MARTA ELENA', '81234567', 'Av. Las Flores 456', 'quispe.marta@colegio.com', '912354678', 'mquispe', '$2a$10$lspqv0Qw6fdHlKMfTiJCGeDX7tny9G82J0ItzZ0Jdf705ykDBCAZ.'),
+    ('CASTRO TORRES', 'JULIA PATRICIA', '76543210', 'Jr. Pinos 789', 'castro.julia@colegio.com', '945672389', 'jcastro', '$2a$10$SNGlxhOFRnCx5mTkCU4fbuuLy3PmlTo589f831faRO1zXRF.j7uR6'),
+    ('SALAZAR GOMEZ', 'FERNANDO JOSE', '63527182', 'Av. San Juan 321', 'salazar.fernando@colegio.com', '976823491', 'fsalazar', '$2a$10$RP3bW/qq40BlUjTQfd7YNefHnKy.7DNE1FUsu7Sku1J54ObJ9YiDu'),
+    ('ROJAS VASQUEZ', 'INES', '85341297', 'Calle Sol 654', 'rojas.ines@colegio.com', '984561230', 'irojas', '$2a$10$Ns/DfLBgQIk0gzvjeaDRjedoaJCh0EW3HhRJrGeJN1OOpKGndy48S'),
+    ('MENDOZA SANCHEZ', 'PABLO EDUARDO', '72458963', 'Jr. Lirios 123', 'mendoza.pablo@colegio.com', '987345621', 'pmendoza', '$2a$10$r2dkmlSRuLp4BRT9CpTUYetYkbbiIDdT/UrwuEqNprIHA.bvb44RS'),
+    ('PAREDES HERNANDEZ', 'LUZ MARINA', '83725491', 'Av. Olivos 456', 'paredes.luz@colegio.com', '944567283', 'lparedes', '$2a$10$TUhWyDMEixqZTaBwf6ocgOdHFyMy5AprRxQd4X.W0gwOmETLK62oC'),
+    ('CHAVEZ REYES', 'ANDRES', '61235478', 'Jr. Palmeras 789', 'chavez.andres@colegio.com', '972345678', 'achavez', '$2a$10$IwPffsDOguQGHukiK8UBW.yHDVCP/V1r.1rGAxj9Uwn/SDdl0fmq2'),
+    ('VEGA RIVERA', 'CARMEN JOSEFINA', '79243865', 'Calle Los Alamos 321', 'vega.carmen@colegio.com', '953217846', 'cvega', '$2a$10$twsM0PdYzQbin6c4LQs6muq41Nxp3r4iMqpUaM3/kLZk6Zz0Mfc8m'),
+    ('ORTEGA VALDEZ', 'LUIS', '63421587', 'Av. Nogales 654', 'ortega.luis@colegio.com', '987312549', 'lortega', '$2a$10$TwLje9/jBdG9W7Cj1oVp2u1ZUDYeqjv7QiiUL2E7F8A3ckw2.CcX2'),
+    ('NAVARRO QUINTANA', 'SILVIA TERESA', '81243657', 'Calle Azucenas 123', 'navarro.silvia@colegio.com', '961243578', 'snavarro', '$2a$10$T3.H82LCRj7gWmUBdMrEYeVCFU9ZhEYHsCQgVwDPiBugeshgVDZC2'),
+    ('REYES PEREZ', 'RICARDO ANTONIO', '72536419', 'Av. Jazmines 456', 'reyes.ricardo@colegio.com', '975312486', 'rreyes', '$2a$10$f2nu69wgctpBXcOoE3P.l.pZxQPKYMsxk4/IkuhlqZ22dv5bIUv3G'),
+    ('GUTIERREZ DIAZ', 'ANGELA', '84321765', 'Jr. Rosas 789', 'gutierrez.angela@colegio.com', '982435617', 'agutierrez', '$2a$10$x8DT3kW.p2XmP8SgZGFxpe.RPNib2gRON15UB.9EmUtbMkIcvJq1G'),
+    ('VALDEZ HERRERA', 'MARIO ENRIQUE', '76231458', 'Av. Sauce 321', 'valdez.mario@colegio.com', '956213487', 'mvaldez', '$2a$10$0uNyP59svNRNHP5H.PVS9uu2O963Ecg3YJeTi4.FKdGUjWUkw9Ut2'),
+    ('ESCOBAR RAMOS', 'PATRICIA', '69231485', 'Calle Lima 654', 'escobar.patricia@colegio.com', '968245316', 'pescobar', '$2a$10$W4mgXrj4dI/uI24p4HNvk.fNtGLvQlESjG/95Q4jRr67V3nzHyd2u'),
+    ('RIOS MARTINEZ', 'HUGO CESAR', '78245639', 'Av. Central 123', 'rios.hugo@colegio.com', '943215867', 'hrios', '$2a$10$6EujLNyFleIX1v1YXwInru1vwNfj/nu6AyQMbuGxxxYxkQXUUADN2'),
+    ('FIGUEROA CARRILLO', 'CELIA', '84123765', 'Jr. Esperanza 456', 'figueroa.celia@colegio.com', '967432815', 'cfigueroa', '$2a$10$w0TI5tp5zvSPUggukdaPE.j6HLwP5wZPTcsQCC4EA5xgMXGNLlIQ2'),
+    ('VILLANUEVA TORRES', 'RAUL FERNANDO', '65421378', 'Calle Nueva 789', 'villanueva.raul@colegio.com', '953278416', 'rvillanueva', '$2a$10$pGTbHiS1qS7oDQ12XOy3sug7Nc4D/Wq3gvHedHbGtUUGJ5LsYavc2'),
+    ('ACOSTA ROSALES', 'BLANCA', '73241568', 'Av. Los Heroes 321', 'acosta.blanca@colegio.com', '986345127', 'bacosta', '$2a$10$Eyy83sgq9PLMZahOo4ZmRuDd2SivPzM8v4F2ff4CafiD0rJN4IYea'),
+    ('RUIZ PEREZ', 'EDUARDO ALONSO', '82134675', 'Jr. Alameda 654', 'ruiz.eduardo@colegio.com', '958214637', 'eruiz', '$2a$10$Xvx8PndQiNLbqgbCP9f.uefIdz.2GaSXPCbO2cSD/EnpDYgDBVBie');
 
 -- Asegúrate de que estos registros existen antes de activar el trigger
 INSERT INTO TIPO_PAGO (tipo_pago_nombre)
