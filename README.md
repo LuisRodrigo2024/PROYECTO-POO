@@ -102,9 +102,21 @@ Las contraseñas en `database/02-seed.sql` están almacenadas con **BCrypt**:
 
 ---
 
+## Capturas y Diagrama de Base de Datos
+
+| Portal Institucional | Inicio de Sesión (JWT + BCrypt) |
+| :---: | :---: |
+| ![Portal Colegio Habitch](docs/screenshots/02-home.png) | ![Login Colegio Habitch](docs/screenshots/01-login.png) |
+
+| Documentación OpenAPI / Swagger UI | Modelo Entidad-Relación (`BDCOLEGIO`) |
+| :---: | :---: |
+| ![Swagger UI](docs/screenshots/03-swagger-ui.png) | ![Modelo ER](docs/diagrams/Proyecto%20Modelo.png) |
+
+---
+
 ## Pruebas y Documentación de API
 
-Ejecutar la suite de pruebas unitarias y de seguridad:
+Ejecutar la suite de pruebas unitarias y de seguridad (18 tests con JUnit 5, Mockito y MockMvc):
 
 ```bash
 cd backend
@@ -112,7 +124,7 @@ cd backend
 ```
 
 - **Swagger UI:** `/swagger-ui.html` (autenticar usando el botón *Authorize* con el JWT obtenido en `POST /api/colegio/login`).
-- **Postman:** Importa [docs/postman/Colegio_Habitch_API_v2.postman_collection.json](docs/postman/Colegio_Habitch_API_v2.postman_collection.json) (captura el JWT automáticamente tras ejecutar *Login*).
+- **Postman:** Importa [docs/postman/Colegio_Habitch_API_v2.postman_collection.json](docs/postman/Colegio_Habitch_API_v2.postman_collection.json) (captura automáticamente el `jwtToken` y el `resetToken`).
 
 ---
 

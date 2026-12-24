@@ -30,6 +30,7 @@ flowchart LR
 3. `JwtService` emite un token firmado con HMAC-SHA (`HS256`) que incluye `codigo`, `rol` (`EMPLEADO` o `PROFESOR`), `posicion`, `nombre` y `apellido`.
 4. Las peticiones posteriores envían `Authorization: Bearer <token>`.
 5. `SecurityConfig` restringe matrícula, pagos y consulta de secciones a `ROLE_EMPLEADO`, y los horarios docentes a `ROLE_PROFESOR` / `ROLE_EMPLEADO`.
+6. **Recuperación de contraseña:** `POST /api/colegio/validar/datos` valida DNI y correo y emite un JWT temporal (`purpose = PASSWORD_RESET`, TTL 10 min) requerido por `POST /api/colegio/cambiar/contrasena`. Un token de recuperación no es aceptado como Bearer de sesión ni viceversa.
 
 ## 4. Reglas de Negocio Clave
 
