@@ -1,0 +1,47 @@
+<div class="card module-card text-start">
+    <div class="card-header">
+        <h4>GESTIÓN DE PAGOS</h4>
+        <p class="subtitle">Consulta el cronograma de pagos y registra el abono de matrícula y pensiones</p>
+    </div>
+    <div class="card-body p-4">
+        <form id="form-consulta" class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label for="alu_id" class="form-label fw-semibold">CÓDIGO DE ALUMNO</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" id="alu_id" name="alu_id" class="form-control"
+                           placeholder="Ingrese el código del alumno" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label for="fecha" class="form-label fw-semibold">FECHA DE PAGO / CONSULTA</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                    <input type="date" id="fecha" name="fecha" class="form-control" required>
+                </div>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn-harvard-action" id="btnSearch">
+                    <i class="fas fa-search me-2"></i> CONSULTAR CRONOGRAMA
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table id="tabla-pagos" class="table table-striped table-bordered harvard-table mt-2">
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Monto Base</th>
+                        <th>Mora</th>
+                        <th>Monto Total</th>
+                        <th>Estado</th>
+                        <th>Fecha Límite</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>

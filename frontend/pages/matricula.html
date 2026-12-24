@@ -1,0 +1,73 @@
+<div class="card module-card text-start">
+    <div class="card-header">
+        <h4>FORMULARIO DE MATRÍCULA</h4>
+        <p class="subtitle">Registra a los alumnos fácilmente en el sistema</p>
+    </div>
+    <div class="card-body p-4">
+        <form id="formMatricula">
+            <div class="mb-3">
+                <label for="alu_id" class="form-label fw-semibold">CÓDIGO DE ALUMNO</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" class="form-control" id="alu_id" name="alu_id"
+                           placeholder="Ingrese el código del alumno" required pattern="\d*" maxlength="10">
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="grado" class="form-label fw-semibold">GRADO</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-school"></i></span>
+                        <select class="form-select" id="grado" name="grado" required>
+                            <option value="" disabled selected>Seleccione un grado</option>
+                            <option value="1">1° Primaria</option>
+                            <option value="2">2° Primaria</option>
+                            <option value="3">3° Primaria</option>
+                            <option value="4">4° Primaria</option>
+                            <option value="5">5° Primaria</option>
+                            <option value="6">6° Primaria</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="sec_id" class="form-label fw-semibold">SECCIÓN</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-users"></i></span>
+                        <select class="form-select" id="sec_id" name="sec_id" required>
+                            <option value="" disabled selected>Seleccione una sección</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="mat_tipo" class="form-label fw-semibold">TIPO DE BENEFICIO</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-hand-holding-usd"></i></span>
+                        <select class="form-select" id="mat_tipo" name="mat_tipo" required>
+                            <option value="" disabled selected>Seleccione una opción</option>
+                            <option value="REGULAR">Regular</option>
+                            <option value="MEDIABECA">Media Beca</option>
+                            <option value="BECA">Beca Completa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="mat_fecha" class="form-label fw-semibold">FECHA (Enero - Febrero)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                        <input type="date" class="form-control" id="mat_fecha" name="mat_fecha" required>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-harvard-action" id="btnSubmit">
+                <i class="fas fa-paper-plane me-2"></i> REGISTRAR MATRÍCULA
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,41 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
 
 body {
     font-family: "Lato", sans-serif;
     font-weight: 400;
-    font-style: normal;
     background-color: #ffffff;
     color: #000000;
     margin: 0;
-    padding-top: 180px;
+    padding-top: 150px;
 }
 
-
-/* ENCABEZADO */
+html {
+    scroll-behavior: smooth;
+}
 
 header {
-    justify-content: space-between;
-    align-items: center;
     position: fixed;
     top: 0;
     width: 100%;
     z-index: 1000;
     background-color: #ffffff;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
 .encabezado {
     display: flex;
-    margin: 25px 40px 15px 40px;
+    margin: 18px 40px;
     justify-content: space-between;
     align-items: center;
-}
-
-.contenedor-encabezado ul{
-    list-style: none;
-    display: flex;
-    margin: 0;
-    padding: 0;
+    gap: 20px;
 }
 
 nav ul {
@@ -46,32 +38,30 @@ nav ul {
 }
 
 nav ul li {
-    margin-left: 50px;
+    margin-left: 36px;
 }
 
-#linkc {
+#linkc,
+.nav-link-home {
     text-decoration: none;
     color: #000000;
-    font-size: 20px;
-    font-weight: bold;
+    font-size: 18px;
+    font-weight: 700;
 }
 
-#linkact {
-    pointer-events: none;
-    cursor: default;
-    text-decoration: none;
-    color: #AD3636;
-    font-size: 20px;
-    font-weight: bold;
-}
-
-#linkc:hover {
-    color: #ffaa2a;
+#linkc:hover,
+.nav-link-home:hover {
+    color: #a51c30;
     text-decoration: underline;
 }
 
-
-/* INICIAR */
+#titulo {
+    pointer-events: none;
+    color: #a51c30;
+    font-size: 42px;
+    font-weight: 900;
+    margin: 0;
+}
 
 .contenedor-imagen {
     position: relative;
@@ -79,184 +69,95 @@ nav ul li {
     background-color: #340808;
 }
 
-.texto-imagen {
-    position: absolute;
-    top: 45%;
-    left: 20px;
-    transform: translateY(-50%);
-    background-color: rgba(255, 255, 255, 0);
-    padding: 40px 90px 50px 90px;
-    max-width: 25%;
-    text-align: center;
+.contenedor-imagen img {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
 }
-
-.texto-imagen p {
-    font-size: 20px;
-    margin-bottom: 25px;
-}
-
-.texto-imagen a {
-    margin: 0 10px;
-    display: inline-block;
-    background-color: #8F2626;
-    color: #ffffff;
-    text-decoration: none;
-    padding: 12px 20px;
-    border-radius: 15px;
-    font-weight: bold;
-    text-align: center;
-}
-
-.texto-imagen a:hover {
-    background-color: #eec9c9;
-    color: #570c0c;
-}
-
-
-/* SECCION */
 
 .barralibro {
     background-color: #340808;
-    margin: 0px;
-    padding: 10px;
+    padding: 20px;
     text-align: center;
 }
 
-.barralibro h1{
-    margin: 30px;
-    font-size: 75px;
+.barralibro h1 {
+    margin: 16px;
+    font-size: 44px;
+    color: #ffffff;
+    font-weight: 900;
 }
 
 .deg1 {
-    margin: 0px;
-    background: linear-gradient(#5D1D1D, #AD3636);
-    padding: 20px;
+    background: linear-gradient(#5d1d1d, #ad3636);
+    padding: 18px;
+}
+
+.deg2 {
+    background: linear-gradient(#ad3636, #5d1d1d);
+    padding: 18px;
 }
 
 h1 {
     color: #ffffff;
     font-size: 32px;
-    font-weight: bold;
-    
+    font-weight: 700;
 }
 
 h2 {
     font-size: 26px;
-    font-weight: bold;
+    font-weight: 700;
+    color: #a51c30;
 }
 
 .inicio-guindo {
-    background-color: #AD3636;
-    padding: 1px;
-    color: #AD3636;
+    background-color: #ad3636;
+    padding: 24px 16px 40px;
     text-align: center;
 }
 
 .contenido {
-    max-width: 60%;
-    margin: 1px auto;
+    max-width: 960px;
+    margin: 0 auto;
 }
 
 .c {
     display: flex;
-    justify-content: space-around; /* Distribuye las columnas de manera equitativa */
-    align-items: flex-start; /* Alinea el contenido arriba */
-    margin-top: 0px; /* Espacio superior para separar del contenido anterior */
-}
-
-.ct {
-    display: flex;
-    justify-content: space-around; /* Distribuye las columnas de manera equitativa */
-    align-items: flex-start; /* Alinea el contenido arriba */
-    margin-top: 0px; /* Espacio superior para separar del contenido anterior */
-    color: #000000;
-}
-
-.ct h3{
-    line-height: 1.4;
+    justify-content: space-around;
+    align-items: stretch;
+    gap: 20px;
+    flex-wrap: wrap;
 }
 
 .columna {
-    flex: 1; /* Cada columna ocupa el mismo espacio */
-    margin: 0 10px; /* Espacio entre las columnas */
-}
-
-.c .contenedor {
-    padding: 30px;
-}
-
-.ct .contenedor {
-    margin: 0;
-    padding: 30px;
+    flex: 1;
+    min-width: 280px;
 }
 
 .contenedor {
-    margin: 15px auto 35px;
-    padding: 40px 100px;
-    background-color: #fff;
-    box-shadow: 7px 7px 7px rgba(0, 0, 0, 0.322);
+    margin: 15px auto 30px;
+    padding: 32px 48px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     border-radius: 10px;
-    line-height: 1.8;
+    line-height: 1.75;
 }
 
-.contenedor p{
-    color: #000000;
-    font-size: 18px;
+.contenedor p,
+.contenedor ul li {
+    color: #222222;
+    font-size: 17px;
     text-align: justify;
 }
 
-.contenedor ul li{
-    color: #000000;
-    font-size: 18px;
-    text-align: justify;
-}
-
-#reg {
-    margin: 0 10px;
-    display: inline-block;
-    background-color: #8F2626;
-    color: #ffffff;
-    text-decoration: none;
-    padding: 12px 20px;
-    border-radius: 15px;
-    font-weight: bold;
-    text-align: center;
-}
-
-#reg:hover {
-    background-color: #eec9c9;
-    color: #570c0c;
-}
-
-.deg2 {
-    margin: 0px;
-    background: linear-gradient(#AD3636, #5D1D1D);
-    padding: 20px;
+.social-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
 }
 
 #ccc {
     text-align: center;
-}
-
-
-/* FOOTER */
-
-footer {
-    margin: 0px auto;
-    padding: 20px 10px 15px;
-    background-color: #340808;
-    color: #ffffff;
-    text-align: center;
-    font-size: 18px;
-    line-height: 10px;
-}
-
-footer p a{
-    text-decoration: none;
-    color: #ffffff;
-}
-
-footer p a:hover{
-    text-decoration: underline;
-    color: #fff1c5;
 }

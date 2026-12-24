@@ -1,0 +1,34 @@
+<div class="card module-card text-start">
+    <div class="card-header">
+        <h4>CARGA HORARIA</h4>
+        <p class="subtitle">Consulta y descarga tu carga horaria semanal</p>
+    </div>
+    <div class="card-body p-4">
+        <form id="formHorarioProf" class="mb-4">
+            <button type="submit" class="btn-harvard-action" id="btnSearch">
+                <i class="fas fa-search me-2"></i> CONSULTAR MI HORARIO
+            </button>
+        </form>
+
+        <div class="table-responsive">
+            <table id="horarioProfTabla" class="table table-striped table-bordered harvard-table mt-3">
+                <thead>
+                    <tr>
+                        <th>Inicio</th>
+                        <th>Fin</th>
+                        <th>Lunes</th>
+                        <th>Martes</th>
+                        <th>Miércoles</th>
+                        <th>Jueves</th>
+                        <th>Viernes</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<button type="button" id="btnDownloadProf" class="btn-floating-download">
+    <i class="fas fa-download me-1"></i> Descargar PDF
+</button>
