@@ -1,0 +1,188 @@
+{
+  "info": {
+    "name": "Colegio Habitch API v2.0",
+    "description": "Colección unificada para probar autenticación JWT, matrícula, pagos y horarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwtToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/colegio"
+    },
+    {
+      "key": "jwtToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Healthcheck",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Login (Empleado / Profesor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('jwtToken', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"cgomez\",\n  \"clave\": \"987654\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "Perfil Autenticado",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Validar Datos Recuperación",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"92837465\",\n  \"email\": \"carlos@gcolegio.com\"\n}"
+            },
+            "url": "{{baseUrl}}/validar/datos"
+          }
+        },
+        {
+          "name": "Cambiar Contraseña",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"92837465\",\n  \"email\": \"carlos@gcolegio.com\",\n  \"nuevaContrasena\": \"NuevaClave123\"\n}"
+            },
+            "url": "{{baseUrl}}/cambiar/contrasena"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matrícula",
+      "item": [
+        {
+          "name": "Buscar Sección",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/seccion?nombre=A&grado=1&fecha=15/01/2025"
+          }
+        },
+        {
+          "name": "Registrar Matrícula",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alu_id\": 4,\n  \"sec_id\": 25,\n  \"mat_tipo\": \"REGULAR\",\n  \"mat_fecha\": \"15/01/2025\"\n}"
+            },
+            "url": "{{baseUrl}}/matricula"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagos",
+      "item": [
+        {
+          "name": "Consultar Pagos Detallados",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pago/detallado?fecha=15/04/2023&alu_id=1"
+          }
+        },
+        {
+          "name": "Registrar Pago",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cro_id\": 4,\n  \"pag_importe\": 400.00,\n  \"pag_fecha\": \"30/05/2023\"\n}"
+            },
+            "url": "{{baseUrl}}/pago"
+          }
+        },
+        {
+          "name": "Cronograma JSON",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/json?alu_id=1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Horarios",
+      "item": [
+        {
+          "name": "Horario Semanal Sección (JSON)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/horariojson?sec_id=1"
+          }
+        },
+        {
+          "name": "Docentes por Sección",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/datosprofesor?sec_id=1"
+          }
+        },
+        {
+          "name": "Horario Semanal Profesor (JSON)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/horariojsonprofesor?prof_id=1"
+          }
+        },
+        {
+          "name": "Cursos del Profesor",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cursos?prof_id=1"
+          }
+        }
+      ]
+    }
+  ]
+}
