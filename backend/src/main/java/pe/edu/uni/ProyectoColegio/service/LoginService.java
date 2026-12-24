@@ -1,35 +1,52 @@
 package pe.edu.uni.ProyectoColegio.service;
 
-import java.util.Map;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
+import pe.edu.uni.ProyectoColegio.dto.LoginRequest;
+import pe.edu.uni.ProyectoColegio.dto.LoginResponse;
+import pe.edu.uni.ProyectoColegio.exception.UnauthorizedException;
+import pe.edu.uni.ProyectoColegio.repository.AuthRepository;
+import pe.edu.uni.ProyectoColegio.repository.AuthRepository.AccountRecord;
+import pe.edu.uni.ProyectoColegio.security.JwtService;
+import pe.edu.uni.ProyectoColegio.security.UserPrincipal;
+
 @Service
+@RequiredArgsConstructor
 public class LoginService {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private final AuthRepository authRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public Map<String, Object> autenticar(String username, String password) {
-    	
-        String sql = """
-            SELECT emp_id codigo, emp_apellido apellido,emp_nombre nombre, 1 AS posicion
-        		FROM EMPLEADO WHERE emp_usuario = ? AND emp_clave = ?
-        		UNION
-        		SELECT prof_id codigo, prof_apellido apellido ,prof_nombre nombre, 2 AS posicion
-        		FROM PROFESOR WHERE prof_usuario = ? AND prof_clave = ?
-        """;
-        Map<String,Object> rec;
+    public LoginResponse autenticar(LoginRequest request) {
+        AccountRecord account = authRepository.findAccountByUsername(request.getUsuario().trim())
+                .orElseThrow(() -> new UnauthorizedException("Usuario o contraseña incorrectos."));
 
-        try {
-            rec = jdbcTemplate.queryForMap(sql, username, password, username, password);
-        } catch (Exception e) {
-            rec = null;
+        if (!passwordEncoder.matches(request.getClave(), account.claveHash())) {
+            throw new UnauthorizedException("Usuario o contraseña incorrectos.");
         }
-        
-        return rec;
-        
+
+        UserPrincipal principal = new UserPrincipal(
+                account.codigo(),
+                account.usuario(),
+                account.nombre(),
+                account.apellido(),
+                account.posicion(),
+                account.rol());
+
+        String token = jwtService.generateToken(principal);
+
+        return LoginResponse.builder()
+                .token(token)
+                .tokenType("Bearer")
+                .expiresInMs(jwtService.getExpirationMs())
+                .codigo(account.codigo())
+                .nombre(account.nombre())
+                .apellido(account.apellido())
+                .posicion(account.posicion())
+                .rol(account.rol())
+                .build();
     }
 }
-
