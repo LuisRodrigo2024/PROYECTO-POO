@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const newPasswordInput = document.getElementById('newPassword');
     const confirmPasswordInput = document.getElementById('confirmPassword');
 
+    let currentResetToken = null;
+
     if (togglePasswordBtn) {
         togglePasswordBtn.addEventListener('click', () => {
             const isVisible = newPasswordInput.getAttribute('type') === 'text';
@@ -30,7 +32,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!dni || !email) return;
 
             try {
-                await window.ApiClient.post('/validar/datos', { dni, email }, { auth: false });
+                const res = await window.ApiClient.post('/validar/datos', { dni, email }, { auth: false });
+                currentResetToken = res && res.resetToken ? res.resetToken : null;
+                if (!currentResetToken) {
+                    throw new Error('No se recibió el token de verificación.');
+                }
+
                 await window.Alerts.showSuccess(
                     'Verificado',
                     'Usuario verificado correctamente. Ingresa tu nueva contraseña.'
@@ -39,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 changePasswordForm.style.display = 'block';
                 window.scrollTo(0, 0);
             } catch (error) {
+                currentResetToken = null;
                 await window.Alerts.showError('Error de verificación', error.message);
                 dniInput.value = '';
                 emailInput.value = '';
@@ -49,14 +57,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (changePasswordForm) {
         changePasswordForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const dni = dniInput.value.trim();
-            const email = emailInput.value.trim();
             const nuevaContrasena = newPasswordInput.value.trim();
             const confirmar = confirmPasswordInput.value.trim();
 
             document.getElementById('newPasswordError').style.display = nuevaContrasena ? 'none' : 'block';
             document.getElementById('confirmPasswordError').style.display = confirmar ? 'none' : 'block';
             if (!nuevaContrasena || !confirmar) return;
+
+            if (!currentResetToken) {
+                await window.Alerts.showError('Sesión expirada', 'Vuelve a validar tu DNI y correo.');
+                changePasswordForm.style.display = 'none';
+                dniEmailForm.style.display = 'block';
+                return;
+            }
 
             if (nuevaContrasena !== confirmar) {
                 await window.Alerts.showError('Error', 'Las contraseñas no coinciden.');
@@ -68,9 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await window.ApiClient.post(
                     '/cambiar/contrasena',
-                    { dni, email, nuevaContrasena },
+                    { resetToken: currentResetToken, nuevaContrasena },
                     { auth: false }
                 );
+                currentResetToken = null;
                 await window.Alerts.showSuccess('Éxito', 'Contraseña cambiada con éxito.');
                 window.location.href = 'index.html';
             } catch (error) {
